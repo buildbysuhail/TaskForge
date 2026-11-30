@@ -8,8 +8,9 @@ import {
   createTeamTask,
   deleteTeamTask,
   updateTeamTask,
+  getTeamMembers
 } from "@/services/teamApiService";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 // import {
 //   Select,
@@ -42,10 +43,9 @@ function TaskList({
   reloadTasks,
   loading,
   setTasks,
-  searchEmpty,
-  selectedTeam
+  searchEmpty
 }) {
-// console.log("tsks:",tasks);
+console.log("tsks:",tasks);
 // console.log("selectedTeam:",selectedTeam);
   const [open, setOpen] = useState(false);
   const [selectedTaskId, setSelectedTaskId] = useState(null);
@@ -58,6 +58,11 @@ function TaskList({
 
   const [isAddingTask, setIsAddingTask] = useState(false);
   const [quickTaskTitle, setQuickTaskTitle] = useState("");
+
+  const [teamMembers, setTeamMembers] = useState([]);
+  const [loadingMembers, setLoadingMembers] = useState(false);
+console.log("teamMembers:",teamMembers);
+  const { selectedTeam } = useWorkspace();
  
   const isDesktop = useMediaQuery("(min-width: 768px)");
 
@@ -80,6 +85,42 @@ function TaskList({
                          { label: "Completed", value: "completed" },
                       ];
 
+  useEffect(() => {
+    if (!selectedTeam) {
+      setTeamMembers([]);
+      return;
+    }
+
+    let isActive = true;
+
+    const fetchMembers = async () => {
+      try {
+        setLoadingMembers(true);
+
+        const members = await getTeamMembers(selectedTeam);
+        console.log("Fetched team members:", members);
+        if (isActive) {
+          setTeamMembers(Array.isArray(members) ? members : members?.members || []);
+        }
+      } catch (error) {
+        if (isActive) {
+          console.error("Failed to fetch team members:", error);
+          setTeamMembers([]);
+        }
+      } finally {
+        if (isActive) {
+          setLoadingMembers(false);
+        }
+      }
+    };
+
+    fetchMembers();
+
+    return () => {
+      isActive = false;
+    };
+  }, [selectedTeam]);
+
   const handleTaskFieldChange = (id, field, value) => {
   setUpdatingId(id);
 
@@ -96,7 +137,7 @@ function TaskList({
       setTasks((prevTasks) =>
         prevTasks.map((task) =>
           task._id === updatedTask._id
-            ? updatedTask
+            ? { ...task, ...updatedTask}
             : task
         )
       );
@@ -140,6 +181,10 @@ console.error("Update Eror",err)
   const handlePriorityChange = (id, newPriority) => {
   handleTaskFieldChange(id, "priority", newPriority);
 };
+
+  const handleOwnerChange = (id, newOwner) => {
+  handleTaskFieldChange(id, "assignedTo", newOwner || null);
+}
 
   
 
@@ -295,31 +340,6 @@ console.error("Update Eror",err)
       header: "Status",
 
       render: (task) => (
-        // <Select
-        //   value={task.status}
-        //   onValueChange={(value) =>
-        //     handleStatusChange(task._id, value)
-        //   }
-        //   disabled={updatingId === task._id}
-        // >
-        //   <SelectTrigger className="w-[140px] rounded-md">
-        //     <SelectValue />
-        //   </SelectTrigger>
-
-        //   <SelectContent>
-        //     <SelectItem value="todo">
-        //       Todo
-        //     </SelectItem>
-
-        //     <SelectItem value="in-progress">
-        //       In Progress
-        //     </SelectItem>
-
-        //     <SelectItem value="completed">
-        //       Completed
-        //     </SelectItem>
-        //   </SelectContent>
-        // </Select>
         <TFSelect 
           value={task?.status}
           onValueChange={(value) =>{
@@ -332,11 +352,24 @@ console.error("Update Eror",err)
     },
 
     {
-      key: "owner",
-      header: "Owner",
-
-      render: (task) => task.owner || "-",
-    },
+  key: "owner",
+  header: "Owner",
+  render: (task) => (
+    <TFSelect
+      value={String(task?.assignedTo?._id || "")}
+      onValueChange={(value) =>
+        handleOwnerChange(task._id, value)
+      }
+      placeholder="Assign someone"
+      options={teamMembers.map((member) => ({
+        label: member?.user?.name,
+        value: String(member?.user?._id),
+      }))}
+      valueClassName="font-medium italic"
+      triggerClassName="data-placeholder:italic data-placeholder:font-light data-placeholder:text-sm"
+    />
+  ),
+},
 
     {
   key: "actions",

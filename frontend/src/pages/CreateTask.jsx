@@ -1,6 +1,6 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { createTask } from "../services/taskService";
-import { createTeamTask } from "@/services/teamApiService";
+import { createTeamTask, getTeamMembers } from "@/services/teamApiService";
 
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -26,6 +26,7 @@ import {
 } from "lucide-react";
 import { showToast } from "@/lib/utils/toast";
 import useSoundEffects from "@/hooks/useSoundEffects";
+import TFSelect from "@/components/common/TFSelect";
 
 const STATUS_OPTIONS = [
   { value: "todo", label: "Todo" },
@@ -57,13 +58,38 @@ function CreateTask({
   const [priority, setPriority] = useState("medium");
   const [type, setType] = useState("Feature");
   const [taskId, setTaskId] = useState("");
-  const [owner, setOwner] = useState("");
+  // const [owner, setOwner] = useState("");
+
+  const [assignedTo, setAssignedTo] = useState("");
+  // console.log(assignedTo, "assignedTo")
+  const [teamMembers, setTeamMembers] = useState([]);
 
   const [formLoading, setFormLoading] = useState(false);
 
    const [errors, setErrors] = useState({})
 
    const { playSubmitButton } = useSoundEffects();
+
+  useEffect(() => {
+    const fetchMembers = async () => {
+      if (!selectedTeam) return;
+
+      try {
+        const members = await getTeamMembers(selectedTeam);
+        console.log("Fetched team members:", members);
+        setTeamMembers(
+          Array.isArray(members)
+            ? members
+            : members?.members || []
+        );
+      } catch (error) {
+        console.error("Failed to fetch team members:", error);
+      }
+    };
+
+    fetchMembers();
+
+  }, [selectedTeam]);
 
   const validate = () => {
       const newErrors = {};
@@ -100,9 +126,11 @@ function CreateTask({
         priority,
         type,
         taskId: taskId.trim(),
-        owner: owner.trim(),
+        // owner: owner.trim(),
+        assignedTo: assignedTo || null,
       };
-
+// console.log(taskData, "taskData")
+// return alert("working")
       if (selectedTeam) {
         await createTeamTask(selectedTeam, taskData);
       } else {
@@ -117,7 +145,7 @@ function CreateTask({
       setPriority("medium");
       setType("Feature");
       setTaskId("");
-      setOwner("");
+      setAssignedTo("");
 
       onClose(); // close drawer only when success
     } catch (error) {
@@ -152,15 +180,22 @@ function CreateTask({
 
         <div className="space-y-2">
           <Label className="text-xs font-semibold uppercase tracking-wide text-gray-500">
-            Owner
+            Assign To
           </Label>
+
           <div className="relative">
-            <UserRound size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
-            <Input
-              placeholder="Assign to..."
-              value={owner}
-              onChange={(e) => setOwner(e.target.value)}
-              className="h-11 pl-9 rounded-lg bg-white border-gray-300 dark:bg-transparent dark:border-gray-200 focus-visible:ring-2 focus-visible:ring-gray-900/10 focus-visible:border-gray-400"
+            <UserRound size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 z-10 pointer-events-none" />
+
+            <TFSelect
+              value={assignedTo}
+              onValueChange={setAssignedTo}
+              placeholder="Select team member"
+              options={teamMembers?.map((member) => ({
+                value: String(member.user?._id ?? member._id),
+                label: member.user?.name,
+              }))}
+              className="gap-0"
+              triggerClassName="h-11 data-[size=default]:h-11 pl-9 rounded-lg bg-white border-gray-300 dark:bg-transparent dark:border-gray-200 focus:ring-2 focus:ring-gray-900/10 focus:border-gray-400"
             />
           </div>
         </div>
@@ -272,19 +307,6 @@ function CreateTask({
         </div>
       </div>
 
-      {/* Submit */}
-      {/* <div className="w-full flex justify-center">
-      <Button
-        type="submit"
-        disabled={formLoading}
-        className="w-[40%] h-12 rounded-lg active:scale-[0.99] transition-all disabled:opacity-60 disabled:cursor-not-allowed text-base"
-      >
-        <span className="flex items-center justify-center gap-2">
-          {formLoading && <Loader2 size={16} className="animate-spin" />}
-          {formLoading ? "Adding Task..." : "Add Task"}
-        </span>
-      </Button>
-      </div> */}
     </form>
   );
 }
