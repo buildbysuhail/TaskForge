@@ -8,7 +8,7 @@ const allowedTaskFields = [
     "priority",
     "type",
     "taskId",
-    "owner",
+    "assignedTo",
 ];
 
 const getAllowedTaskFields = (body) => {
@@ -27,7 +27,7 @@ export const createTask = async (req, res) => {
             priority,
             type,
             taskId,
-            owner,
+            assignedTo,
         } = req.body;
         // console.log("Incoming request body:", req.body);
 
@@ -38,7 +38,7 @@ export const createTask = async (req, res) => {
             priority,
             type,
             taskId,
-            owner,
+            assignedTo,
 
             user: req.user._id,
             team: null,
@@ -96,9 +96,12 @@ export const getTeamTasks = async (req, res) => {
             ];
         }
 
-        const tasks = await Task.find(filter).sort({
-            createdAt: -1,
-        });
+        const tasks = await Task.find(filter)
+            .populate("assignedTo", "name email")
+            .populate("user", "name email")
+            .sort({
+                createdAt: -1,
+            });
 
         return res.status(200).json(tasks);
 
@@ -137,7 +140,9 @@ export const getTasks = async (req, res) => {
             ];
         }
 
-        const tasks = await Task.find(filter); // Imoortant: Only fetch tasks that belong to the logged in user
+        const tasks = await Task.find(filter)
+                         .populate("assignedTo", "name email");
+     // Imoortant: Only fetch tasks that belong to the logged in user
         // console.log("Fetched tasks for user:", req.user._id, tasks);
         return res.status(200).json(tasks);
     } catch (err) {
@@ -172,7 +177,8 @@ export const updateTask = async (req, res) => {
                 new: true,
                 runValidators: true,
             }
-        );
+        )
+        .populate("assignedTo", "name email");
 
         if (!task) {
             return res.status(404).json({
@@ -217,7 +223,8 @@ export const updateTeamTask = async (req, res) => {
                 new: true,
                 runValidators: true,
             }
-        );
+        ).populate("assignedTo", "name email")
+         .populate("user", "name email");
 
         if (!task) {
             return res.status(404).json({
@@ -296,7 +303,7 @@ export const deleteTeamTask = async (req, res) => {
     } catch (err) {
         console.error("Delete team task error:", err);
 
-        return moduleRunnerTransform.status(500).json({
+        return res.status(500).json({
             message: err.message,
         });
     }
