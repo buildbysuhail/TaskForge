@@ -1,7 +1,7 @@
 import { useEffect, useState, useMemo } from "react";
 import { createTask, updateTask } from "../services/taskService";
-import { updateTeamTask } from "@/services/teamApiService";
-
+import { updateTeamTask, getTeamMembers } from "@/services/teamApiService";
+import { UserRound } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
@@ -22,9 +22,11 @@ function TaskForm({
     type: "",
     priority: "",
     status: "",
+    assignedTo: "",
   });
 
   const [loading, setLoading] = useState(false);
+  const [teamMembers, setTeamMembers] = useState([]);
 // console.log("tsk in tskForm",task)
   // Prefill when editing
   useEffect(() => {
@@ -35,9 +37,34 @@ function TaskForm({
         type: task.type ?? "Feature",
         priority: task.priority ?? "medium",
         status: task.status ?? "todo",
+        assignedTo: task.assignedTo?._id ?? task?.assignedTo ?? "",
       });
     }
   }, [task]);
+
+  useEffect(() => {
+  if (!selectedTeam) {
+    setTeamMembers([]);
+    return;
+  }
+
+  let isActive = true;
+
+  getTeamMembers(selectedTeam)
+    .then((members) => {
+      if (isActive) {
+        setTeamMembers(Array.isArray(members) ? members : members?.members || []);
+      }
+    })
+    .catch((error) => {
+      console.error("Failed to fetch team members:", error);
+      if (isActive) setTeamMembers([]);
+    });
+
+  return () => {
+    isActive = false;
+  };
+}, [selectedTeam]);
 
   useEffect(() => {
   console.log("TASK RECEIVED:", task);
@@ -68,9 +95,11 @@ useEffect(() => {
   // Update
   // ----------------------------
   const handleUpdate = async () => {
+    const payload = { ...formData, assignedTo: formData.assignedTo || null };
+
     const updatedTask = selectedTeam
-      ? await updateTeamTask(selectedTeam, task._id, formData)
-      : await updateTask(task._id, formData);
+      ? await updateTeamTask(selectedTeam, task._id, payload)
+      : await updateTask(task._id, payload);
 
     showToast.success("Task updated successfully");
     onSuccess?.(updatedTask);
@@ -168,13 +197,38 @@ const priorityOptions = useMemo(() => [
         </div>
       </div>
 
-      <div className="space-y-2">
-        <Label>Status</Label>
-        <TFSelect
-          value={formData.status}
-          onValueChange={(value) => handleChange("status", value)}
-          options={statusOptions}
-        />
+      <div className={selectedTeam ? "grid grid-cols-2 gap-3" : ""}>
+        <div className="space-y-2">
+          <Label>Status</Label>
+          <TFSelect
+            value={formData.status}
+            onValueChange={(value) => handleChange("status", value)}
+            options={statusOptions}
+          />
+        </div>
+
+        {selectedTeam && (
+          <div className="space-y-2">
+            <Label>Assign To</Label>
+            <div className="relative">
+              <UserRound
+                size={16}
+                className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 z-10 pointer-events-none"
+              />
+              <TFSelect
+                value={formData.assignedTo}
+                onValueChange={(value) => handleChange("assignedTo", value)}
+                placeholder="Select team member"
+                options={teamMembers.map((member) => ({
+                  value: String(member.user?._id ?? member._id),
+                  label: member.user?.name,
+                }))}
+                className="gap-0"
+                triggerClassName="pl-9"
+              />
+            </div>
+          </div>
+        )}
       </div>
 
       <div className="flex justify-end gap-2 pt-2">

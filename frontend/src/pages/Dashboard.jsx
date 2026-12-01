@@ -34,12 +34,14 @@ function Dashboard() {
   const [showTaskFrm, setShowTaskFrm] = useState(false);
   const [loading, setLoading] = useState(false);
   // const [selectedTeam, setSelectedTeam] = useState(null);
-  const { selectedTeam } = useWorkspace();
+  
   // const [activeTab, setActiveTab] = useState("backlog");
   // const [useSelectView, setUseSelectView] = useState(false); // adjust however you want
-
   const [search, setSearch] = useState("");
   const [showSearch, setShowSearch] = useState(false);
+  
+
+  const { selectedTeam } = useWorkspace();
 
   const [activeTab, setActiveTab] = useLocalStorage(
     "TF-active-Tab",
@@ -320,7 +322,7 @@ function Dashboard() {
               loading={loading}
               setTasks={setTasks}
               searchEmpty={!!search.length}
-              selectedTeam={selectedTeam}
+              // selectedTeam={selectedTeam}
             />
           </div>
 

@@ -105,12 +105,12 @@ function TeamInvitationDrawer({
           className="flex flex-col flex-1 gap-5 pt-6"
         >
           {/* Selected Team */}
-          <div className="rounded-lg border bg-muted/30 p-4">
+          <div className="rounded-lg border bg-muted/30 p-3">
             <p className="text-xs text-muted-foreground mb-1">
               Inviting to
             </p>
 
-            <p className="font-semibold text-green-900 dark:text-green-600">
+            <p className="font-semibold text-green-900 dark:text-green-500 text-2xl text-center animate-pulse">
               {teamName || "Selected Team"}
             </p>
           </div>

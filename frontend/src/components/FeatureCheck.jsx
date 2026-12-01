@@ -3,6 +3,7 @@ import TFCommonModal from './common/modals/TFCommonModal'
 import TFCommonDrawer from './common/TFCommonDrawer'
 import { Button } from './ui/button'
 import { Input } from './ui/input'
+import TFSelect from './common/TFSelect'
 
 function FeatureCheck() {
 
@@ -69,6 +70,15 @@ function FeatureCheck() {
                   <p className='font text-5xl font-[Pacifico]'>TaskForge</p>
               </div>
           </div> */}
+          <TFSelect
+  placeholder="Test Select"
+  options={[
+    { label: "Alex", value: "alex" },
+    { label: "John", value: "john" },
+    { label: "Sarah", value: "sarah" },
+  ]}
+  onValueChange={(value) => console.log(value)}
+/>
     </div>
   )
 }

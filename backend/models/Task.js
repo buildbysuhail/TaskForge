@@ -31,17 +31,17 @@ const taskSchema = new mongoose.Schema(
             type: String,
             enum: ["Feature", "Quality", "Bug", "Test", "Security", "Other"],
         },
-        owner: {
-            type: String,
-            trim: true,
-            maxLength: [100, "Owner name cannot be more than 100 characters"]
-        },
-        // // Instead of 'owner' with string type, we need to bring a reference type
-        //         assignedTo: {
-        //     type: mongoose.Schema.Types.ObjectId,
-        //     ref: "User",
-        //     default: null,
+        // owner: {
+        //     type: String,
+        //     trim: true,
+        //     maxLength: [100, "Owner name cannot be more than 100 characters"]
         // },
+        // Instead of 'owner' with string type, we need to bring a reference type
+                assignedTo: {
+            type: mongoose.Schema.Types.ObjectId,
+            ref: "User",
+            default: null,
+        },
         // Team referance:
         team: {
             type: mongoose.Schema.Types.ObjectId,
