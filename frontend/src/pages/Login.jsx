@@ -1,7 +1,7 @@
 // import React from 'react'
 import { useState } from "react";
 import API from "../services/api";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import {
   Card,
   CardAction,
@@ -16,6 +16,7 @@ import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Eye, EyeOff } from "lucide-react";
 import { showToast } from "@/lib/utils/toast";
+import taskForgeLogo from "../assets/images/TaskForge.png"
 
 function PasswordInput({ value, onChange }) {
   const [showPassword, setShowPassword] = useState(false);
@@ -56,6 +57,8 @@ function Login() {
   const [loading, setLoading] = useState(false);
 
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  const inviteToken = searchParams.get("inviteToken");
 
   const handleChange = (e) => {
     setForm({ ...form, [e.target.name]: e.target.value });
@@ -72,7 +75,14 @@ function Login() {
       localStorage.setItem("token", res.data.token);
       localStorage.setItem("user", JSON.stringify(res.data.user));
 
-      navigate("/dashboard");
+      if (inviteToken) {
+        navigate(
+          `/accept-invitation?token=${encodeURIComponent(inviteToken)}`
+        );
+      } else {
+        navigate("/dashboard");
+      }
+      
     } catch (err) {
       console.error("login error: ", err);
       if (err.response) {
@@ -102,7 +112,19 @@ function Login() {
     //     <button type="submit">{loading ? "Logging in..." : "Login"}</button>
     //   </form>
     // </div>
-    <div className="flex items-center min-h-screen justify-center">
+    <div className="flex flex-col md:flex-row items-center min-h-dvh">
+
+
+      <div className="flex items-center justify-center w-full md:w-1/2 min-h-[30vh] md:min-h-dvh bg-teal-50/40 md:bg-teal-50 px-6 py-8 md:p-0">
+
+        <div className="w-full max-w-[14rem] sm:max-w-[20rem] md:max-w-[35rem]">
+          <h2 className="font-bold w-[100%] md:mr-8">
+            <img src={taskForgeLogo} className="max-w-full h-auto" alt="TaskForge" />
+          </h2>
+        </div>
+      </div>
+
+    <div className="flex items-center justify-center w-full md:w-1/2 flex-1 md:flex-none min-h-screenr px-4 py-6 md:p-0">
     <Card className="w-full max-w-sm">
       <CardHeader>
         <CardTitle>Login to your account</CardTitle>
@@ -145,16 +167,25 @@ function Login() {
             </div>
           </div>
         </CardContent>
-        <CardFooter className="flex-col gap-2">
+        <CardFooter className="flex-col gap-2 cursor-not-allowed border-none" title="Under Dev">
           <Button type="submit" className="w-full">
-            Login
+                          { loading ? <span className="bg-inherit animate-ping [animation-duration:1.3s] bg-gray-50 w-[49%] rounded-full h-3"/>:"Login"}
           </Button>
           <Button disabled={true} variant="outline" className="w-full cursor-not-allowed" title="Under development">
             Login with Google
           </Button>
         </CardFooter>
+        <div className="p-3 w-full text-center">
+          Don't have an account yet?{" "}
+          <span className="text-green-700 hover:text-green-600 hover:shadow-sm font-semibold cursor-pointer hover:underline"
+            onClick={()=>navigate("/register")}
+          >
+          Register for free
+          </span>
+        </div>
       </form>
     </Card>
+    </div>
     </div>
   );
 }
