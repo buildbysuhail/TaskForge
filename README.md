@@ -53,8 +53,8 @@ It allows users to securely register, log in, verify their email, and manage tas
 - ✅ Drag & Drop Board (Kanban)
 - ✅ User Profile
 - ✅ Email Verification
-- ⏳ User Invitation via Email
-- ⏳ Team Collaboration
+- ✅ User Invitation via Email
+- ✅ Team Collaboration
 - ⏳ Create Sprint
 - ⏳ Report
 
