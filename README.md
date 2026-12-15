@@ -38,6 +38,7 @@ It allows users to securely register, log in, verify their email, and manage tas
 - 🛡 Protected Routes
 - 📦 RESTful API Architecture
 - 🌐 Full Frontend-Backend Integration
+- 🫂 Team Creation, Invitation, Ownership, RBAC
 
 ---
 
