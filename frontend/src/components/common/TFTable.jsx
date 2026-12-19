@@ -46,7 +46,7 @@ export function TFTable({
         {/* Table Body */}
         <TableBody className={bodyClassName}>
           {data.length > 0 ? (
-            data.map((row, index) => (
+            data?.map((row, index) => (
               <TableRow
                 key={getRowKey ? getRowKey(row) : index}
                 className={

@@ -273,7 +273,7 @@ function Dashboard() {
                 </Button>
               }
               label="Table Columns"
-              items={[
+              items={[ // columns in the table that can be toggled for visibility
                 // { key: "title", label: "Title" },
                 { key: "description", label: "Description" },
                 { key: "type", label: "Type" },
